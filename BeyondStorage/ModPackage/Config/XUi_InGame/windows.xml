@@ -32,6 +32,23 @@
        these three patches have to be re-pointed at AGF's new "actions" row. -->
   <conditional>
     <if cond="mod_loaded('AGF-BackpackPlus-060Slots') or mod_loaded('AGF-BackpackPlus-072Slots') or mod_loaded('AGF-BackpackPlus-084Slots') or mod_loaded('AGF-BackpackPlus-119Slots')">
+      <!-- AGF's windowBackpackAGF is a pre-V3.4 copy of windowBackpack, so its lock toggle is still a
+           plain <button>.  Since V3.4 XUiC_ContainerStandardControls binds btnToggleLockMode as an
+           XUiC_ButtonSelectable ([XuiBindComponent("btnToggleLockMode", false)] +
+           [XuiBindEvent("OnButtonSelected", "btnToggleLockMode")]) and the auto-bind only matches a
+           child whose controller type matches, a plain <button> (base XUiController) silently fails
+           to bind: the field stays null, OnButtonSelected is never hooked up, and clicking the
+           button does nothing.  Swap it for the current vanilla selectable iconbutton, which
+           expands to <sprite controller="ButtonSelectable">.  pos stays at AGF's 0,-22 so the header
+           layout is unchanged; the rest is the vanilla V3.5 backpack lock button.  AGF's custom
+           agfLock style (red selected colour) is dropped by this, vanilla [selectedColor] plus
+           selected_blink is used instead. -->
+      <remove xpath="/windows/window[@name='windowBackpackAGF']/rect[@name='header']/rect[@controller='ContainerStandardControls']/button[@name='btnToggleLockMode']" />
+
+      <append xpath="/windows/window[@name='windowBackpackAGF']/rect[@name='header']/rect[@controller='ContainerStandardControls']">
+        <iconbutton depth="3" name="btnToggleLockMode" sprite="ui_game_symbol_lock" tooltip_key="xuiStashLockModeToggle" pos="0, -22" width="30" height="30" selectable="true" selected_blink="true" enabled="{% !filtering_active }" disabled_tooltip_key="xuiCanNotBeUsedWhileFiltering" />
+      </append>
+
       <setattribute xpath="/windows/window[@name='windowBackpackAGF']/rect[@name='header']/rect[@controller='ContainerStandardControls']" name="pos">175, 0</setattribute>
 
       <setattribute xpath="/windows/window[@name='windowBackpackAGF']/rect[@name='header']/rect[@controller='ContainerStandardControls']/button[@name='btnClearInventory']" name="pos">160, -22</setattribute>
