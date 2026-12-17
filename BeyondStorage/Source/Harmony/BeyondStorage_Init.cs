@@ -118,17 +118,26 @@ public class BeyondStorageMod : IModApi
 
     private static bool HasHarmonyPatchAttribute(Type type)
     {
-        if (type.GetCustomAttributes(typeof(HarmonyLib.HarmonyPatch), false).Length > 0)
+        try
         {
-            return true;
-        }
-
-        foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
-        {
-            if (method.GetCustomAttributes(typeof(HarmonyLib.HarmonyPatch), false).Length > 0)
+            if (type.GetCustomAttributes(typeof(HarmonyLib.HarmonyPatch), false).Length > 0)
             {
                 return true;
             }
+
+            foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            {
+                if (method.GetCustomAttributes(typeof(HarmonyLib.HarmonyPatch), false).Length > 0)
+                {
+                    return true;
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            // A type whose attributes cannot be inspected is simply not a patch class.
+            // Inspecting them must never abort the whole enumeration.
+            ModLogger.DebugLog($"Could not inspect the Harmony attributes of {type.FullName}: {e.Message}", e);
         }
 
         return false;
